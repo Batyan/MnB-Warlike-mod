@@ -524,6 +524,7 @@ names = [
   ("nord_family_name_prefix_25", "Salty"),
   ("nord_family_name_prefix_26", "Warm"),
   ("nord_family_name_prefix_27", "Silent"),
+  ("nord_family_name_prefix_28", "Honey"),
 
   ("nord_family_name_suffix_1", "-Breeks"),
   ("nord_family_name_suffix_2", "-Arms"),

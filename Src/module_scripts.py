@@ -1800,7 +1800,7 @@ scripts = [
             (try_begin),
                 (eq, "$g_talk_troop", "trp_ransom_broker"),
                 (call_script, "script_troop_get_base_cost", ":troop_no"),
-                (store_mul, ":total_price", reg0, 15),
+                (store_mul, ":total_price", reg0, 5),
                 (val_div, ":total_price", 10),
             (try_end),
 
@@ -1833,6 +1833,7 @@ scripts = [
         # Output: reg0: extra morale x 100
     ("game_get_morale_of_troops_from_faction",
         [
+            (assign, reg0, 0),
         ]),
   
     #script_game_event_detect_party:
@@ -19766,9 +19767,360 @@ scripts = [
             (assign, ":score", reg0),
             (val_abs, ":score"),
 
-            (assign, ":offset_begin", 0),
+            (assign, ":max_tries", num_peace_proposal),
 
-            # Propose vassal subjugation
+            (try_for_range, ":offset", 0, ":max_tries"),
+                (assign, ":max_weight", 0),
+                (assign, ":best_proposal", -1),
+                (assign, ":best_object", -1),
+                (assign, ":best_target", -1),
+                (assign, ":best_value", -1),
+                (try_for_range, ":proposal", wppt_transfer_center, wppt_break_vassal + 1),
+                    (call_script, "script_faction_get_peace_proposal_weight", ":faction_no", ":faction_proposed_to", ":war_storage", ":proposal", ":score"),
+                    (assign, ":raw_weight", reg0),
+                    (assign, ":object", reg1),
+                    (assign, ":target", reg2),
+                    (assign, ":value", reg3),
+                    (call_script, "script_faction_get_peace_proposal_weight_modifier", ":faction_no", ":faction_proposed_to", ":war_storage", ":proposal"),
+                    (assign, ":modifier", reg0),
+                    (store_mul, ":weight", ":raw_weight", ":modifier"),
+                    (val_div, ":weight", 100),
+                    (gt, ":weight", ":max_weight"),
+                    (assign, ":max_weight", ":raw_weight"),
+                    (assign, ":best_proposal", ":proposal"),
+                    (assign, ":best_object", ":object"),
+                    (assign, ":best_target", ":target"),
+                    (assign, ":best_value", ":value"),
+                (try_end),
+
+                (try_begin),
+                    (neq, ":best_proposal", -1),
+                    (gt, ":max_weight", 0),
+                    (call_script, "script_faction_get_peace_proposal_action", ":war_storage", ":offset", ":best_proposal", ":best_object", ":best_target", ":best_value"),
+                    (val_sub, ":score", ":max_weight"),
+                    (val_add, ":offset", 1),
+                (else_try),
+                    (assign, ":max_tries", 0),
+                (try_end),
+            (try_end),
+        ]),
+
+    # script_faction_get_peace_proposal_weight
+        # input:
+        #   arg1: faction_no
+        #   arg2: faction_proposed_to
+        #   arg3: war_storage
+        #   arg4: proposal_type
+        #   arg5: max_score
+        # output:
+        #   reg0: score
+        #   reg1: object
+        #   reg2: target
+        #   reg3: value
+    ("faction_get_peace_proposal_weight",
+        [
+            (store_script_param, ":faction_no", 1),
+            (store_script_param, ":faction_proposed_to", 2),
+            (store_script_param, ":war_storage", 3),
+            (store_script_param, ":proposal_type", 4),
+            (store_script_param, ":max_score", 5),
+
+            (try_begin),
+                (eq, ":proposal_type", wppt_transfer_center),
+                (call_script, "script_faction_get_peace_proposal_weight_transfer_center", ":faction_no", ":faction_proposed_to", ":war_storage", ":max_score"),
+            (else_try),
+                (eq, ":proposal_type", wppt_liberate_center),
+                (call_script, "script_faction_get_peace_proposal_weight_liberate_center", ":faction_no", ":faction_proposed_to", ":war_storage", ":max_score"),
+            (else_try),
+                (eq, ":proposal_type", wppt_tribute),
+                (call_script, "script_faction_get_peace_proposal_weight_tribute", ":faction_no", ":faction_proposed_to", ":war_storage", ":max_score"),
+            (else_try),
+                (eq, ":proposal_type", wppt_liberate_prisoners_common),
+                (call_script, "script_faction_get_peace_proposal_weight_liberate_prisoners_common", ":faction_no", ":faction_proposed_to", ":war_storage", ":max_score"),
+            (else_try),
+                (eq, ":proposal_type", wppt_liberate_prisoners_heroes),
+                (call_script, "script_faction_get_peace_proposal_weight_liberate_prisoners_heroes", ":faction_no", ":faction_proposed_to", ":war_storage", ":max_score"),
+            (else_try),
+                (eq, ":proposal_type", wppt_vassalize),
+                (call_script, "script_faction_get_peace_proposal_weight_vassalize", ":faction_no", ":faction_proposed_to", ":war_storage", ":max_score"),
+            (else_try),
+                (eq, ":proposal_type", wppt_break_vassal),
+                (call_script, "script_faction_get_peace_proposal_weight_break_vassal", ":faction_no", ":faction_proposed_to", ":war_storage", ":max_score"),
+            (try_end),
+        ]),
+
+    # script_faction_get_peace_proposal_weight_modifier
+        # input:
+        #   arg1: faction_no
+        #   arg2: faction_proposed_to
+        #   arg3: war_storage
+        #   arg4: proposal_type
+        # output:
+        #   reg0: modifier
+    ("faction_get_peace_proposal_weight_modifier",
+        [
+            # (store_script_param, ":faction_no", 1),
+            (store_script_param, ":faction_proposed_to", 2),
+            # (store_script_param, ":war_storage", 3),
+            (store_script_param, ":proposal_type", 4),
+
+            (assign, ":score", 100),
+
+            (faction_get_slot, ":goal", ":faction_proposed_to", slot_faction_kingdom_goal),
+
+            (try_begin),
+                (eq, ":proposal_type", wppt_transfer_center),
+
+                (try_begin),
+                    (eq, ":goal", kg_expand),
+                    (val_add, ":score", 200),
+                (else_try),
+                    (eq, ":goal", kg_secure),
+                    (val_add, ":score", 10),
+                (else_try),
+                    (eq, ":goal", kg_develop),
+                    (val_add, ":score", 50),
+                (try_end),
+            (else_try),
+                (eq, ":proposal_type", wppt_liberate_center),
+
+                (try_begin),
+                    (eq, ":goal", kg_recover),
+                    (val_add, ":score", 50),
+                (else_try),
+                    (eq, ":goal", kg_expand),
+                    (val_add, ":score", -100),
+                (else_try),
+                    (eq, ":goal", kg_secure),
+                    (val_add, ":score", 50),
+                (else_try),
+                    (eq, ":goal", kg_bully),
+                    (val_add, ":score", -50),
+                (else_try),
+                    (eq, ":goal", kg_protect),
+                    (val_add, ":score", 200),
+                (else_try),
+                    (eq, ":goal", kg_divide),
+                    (val_add, ":score", 100),
+                (try_end),
+            # (else_try),
+            #     (eq, ":proposal_type", wppt_tribute),
+            # (else_try),
+            #     (eq, ":proposal_type", wppt_liberate_prisoners_common),
+            # (else_try),
+            #     (eq, ":proposal_type", wppt_liberate_prisoners_heroes),
+            (else_try),
+                (eq, ":proposal_type", wppt_vassalize),
+
+                (try_begin),
+                    (eq, ":goal", kg_recover),
+                    (val_add, ":score", 100),
+                (else_try),
+                    (eq, ":goal", kg_bully),
+                    (val_add, ":score", 200),
+                (else_try),
+                    (eq, ":goal", kg_develop),
+                    (val_add, ":score", 20),
+                (else_try),
+                    (eq, ":goal", kg_protect),
+                    (val_add, ":score", -100),
+                (else_try),
+                    (eq, ":goal", kg_divide),
+                    (val_add, ":score", 50),
+                (try_end),
+            (else_try),
+                (eq, ":proposal_type", wppt_break_vassal),
+
+                (try_begin),
+                    (eq, ":goal", kg_recover),
+                    (val_add, ":score", 10),
+                (else_try),
+                    (eq, ":goal", kg_secure),
+                    (val_add, ":score", 50),
+                (else_try),
+                    (eq, ":goal", kg_bully),
+                    (val_add, ":score", 50),
+                (else_try),
+                    (eq, ":goal", kg_protect),
+                    (val_add, ":score", 200),
+                (else_try),
+                    (eq, ":goal", kg_divide),
+                    (val_add, ":score", 100),
+                (try_end),
+            (try_end),
+
+            (assign, reg0, ":score"),
+        ]),
+
+    # script_faction_get_peace_proposal_weight_transfer_center
+    ("faction_get_peace_proposal_weight_transfer_center",
+        [
+            # (store_script_param, ":faction_no", 1),
+            # (store_script_param, ":faction_proposed_to", 2),
+            (store_script_param, ":war_storage", 3),
+            (store_script_param, ":max_score", 4),
+
+            (assign, ":score", 0),
+            (assign, ":object", -1),
+            (assign, ":target", -1),
+            (assign, ":value", -1),
+
+            (try_begin),
+                (neq, "$g_disable_faction_ai_capture", 1),
+                (assign, ":multiplier", 1),
+                (assign, ":end", num_peace_proposal),
+                (try_for_range, ":offset", 0, ":end"),
+                    (store_add, ":slot_type", slot_war_peace_proposal_type_begin, ":offset"),
+                    (faction_get_slot, ":cur_type", ":war_storage", ":slot_type"),
+                    (eq, ":cur_type", wppt_transfer_center),
+                    (val_mul, ":multiplier", 2),
+                (try_end),
+
+                (assign, ":best_score", 9999),
+                (assign, ":best_center", -1),
+                (try_for_range, ":center_no", walled_centers_begin, walled_centers_end),
+                    (party_get_slot, ":temp_score", ":center_no", slot_party_temp),
+                    (lt, ":temp_score", ":best_score"),
+                    (assign, ":best_score", ":temp_score"),
+                    (assign, ":best_center", ":center_no"),
+                (try_end),
+                (try_begin),
+                    (gt, ":best_center", 0),
+
+                    (assign, ":base_score", 0),
+                    (party_get_slot, ":party_type", ":best_center", slot_party_type),
+                    (try_begin),
+                        (eq, ":party_type", spt_village),
+                        (assign, ":base_score", proposal_peace_score_village_captured),
+                    (else_try),
+                        (eq, ":party_type", spt_castle),
+                        (assign, ":base_score", proposal_peace_score_castle_captured),
+                    (else_try),
+                        (eq, ":party_type", spt_town),
+                        (assign, ":base_score", proposal_peace_score_town_captured),
+                    (try_end),
+
+                    (store_mul, ":total_score", ":base_score", ":multiplier"),
+
+                    (try_begin),
+                        (le, ":total_score", ":max_score"),
+
+                        (store_faction_of_party, ":center_current_faction", ":best_center"),
+
+                        (assign, ":score", ":total_score"),
+                        (assign, ":object", ":best_center"),
+                        (assign, ":target", ":center_current_faction"),
+                    (try_end),
+                (try_end),
+            (try_end),
+
+            (assign, reg0, ":score"),
+            (assign, reg1, ":object"),
+            (assign, reg2, ":target"),
+            (assign, reg3, ":value"),
+        ]),
+
+    # script_faction_get_peace_proposal_weight_liberate_center
+    ("faction_get_peace_proposal_weight_liberate_center",
+        [
+            # (store_script_param, ":faction_no", 1),
+            # (store_script_param, ":faction_proposed_to", 2),
+            # (store_script_param, ":war_storage", 3),
+            # (store_script_param, ":max_score", 4),
+            
+            (assign, ":score", 0),
+            (assign, ":object", -1),
+            (assign, ":target", -1),
+            (assign, ":value", -1),
+
+            (assign, reg0, ":score"),
+            (assign, reg1, ":object"),
+            (assign, reg2, ":target"),
+            (assign, reg3, ":value"),
+        ]),
+
+    # script_faction_get_peace_proposal_weight_tribute
+    ("faction_get_peace_proposal_weight_tribute",
+        [
+            (store_script_param, ":faction_no", 1),
+            (store_script_param, ":faction_proposed_to", 2),
+            (store_script_param, ":war_storage", 3),
+            (store_script_param, ":max_score", 4),
+            
+            (assign, ":score", 1),
+            (assign, ":object", ":faction_no"),
+            (assign, ":target", ":faction_proposed_to"),
+            (assign, ":value", ":max_score"),
+
+            (assign, ":end", num_peace_proposal),
+            (try_for_range, ":offset", 0, ":end"),
+                (store_add, ":slot_type", slot_war_peace_proposal_type_begin, ":offset"),
+                (faction_get_slot, ":cur_type", ":war_storage", ":slot_type"),
+                (eq, ":cur_type", wppt_tribute),
+                (assign, ":score", 0),
+                (assign, ":object", -1),
+                (assign, ":target", -1),
+                (assign, ":value", -1),
+                (assign, ":end", 0),
+            (try_end),
+
+            (assign, reg0, ":score"),
+            (assign, reg1, ":object"),
+            (assign, reg2, ":target"),
+            (assign, reg3, ":value"),
+        ]),
+
+    # script_faction_get_peace_proposal_weight_liberate_prisoners_common
+    ("faction_get_peace_proposal_weight_liberate_prisoners_common",
+        [
+            # (store_script_param, ":faction_no", 1),
+            # (store_script_param, ":faction_proposed_to", 2),
+            # (store_script_param, ":war_storage", 3),
+            # (store_script_param, ":max_score", 4),
+            
+            (assign, ":score", 0),
+            (assign, ":object", -1),
+            (assign, ":target", -1),
+            (assign, ":value", -1),
+
+            (assign, reg0, ":score"),
+            (assign, reg1, ":object"),
+            (assign, reg2, ":target"),
+            (assign, reg3, ":value"),
+        ]),
+
+    # script_faction_get_peace_proposal_weight_liberate_prisoners_heroes
+    ("faction_get_peace_proposal_weight_liberate_prisoners_heroes",
+        [
+            # (store_script_param, ":faction_no", 1),
+            # (store_script_param, ":faction_proposed_to", 2),
+            # (store_script_param, ":war_storage", 3),
+            # (store_script_param, ":max_score", 4),
+            
+            (assign, ":score", 0),
+            (assign, ":object", -1),
+            (assign, ":target", -1),
+            (assign, ":value", -1),
+
+            (assign, reg0, ":score"),
+            (assign, reg1, ":object"),
+            (assign, reg2, ":target"),
+            (assign, reg3, ":value"),
+        ]),
+
+    # script_faction_get_peace_proposal_weight_vassalize
+    ("faction_get_peace_proposal_weight_vassalize",
+        [
+            (store_script_param, ":faction_no", 1),
+            (store_script_param, ":faction_proposed_to", 2),
+            # (store_script_param, ":war_storage", 3),
+            (store_script_param, ":max_score", 4),
+            
+            (assign, ":score", 0),
+            (assign, ":object", -1),
+            (assign, ":target", -1),
+            (assign, ":value", -1),
+
             (try_begin),
                 (call_script, "script_cf_faction_want_vassal", ":faction_proposed_to", ":faction_no"),
 
@@ -19787,102 +20139,88 @@ scripts = [
                     (assign, reg11, ":num_fiefs"),
                     (display_message, "@{s10} vassal score : {reg10} - num fiefs {reg11}"),
                 (try_end),
-                (ge, ":score", ":vassal_score"),
-
-                (val_sub, ":score", ":vassal_score"),
-
-                (store_add, ":slot_object", slot_war_peace_proposal_object_begin, ":offset_begin"),
-                (store_add, ":slot_type", slot_war_peace_proposal_type_begin, ":offset_begin"),
-                (store_add, ":slot_target", slot_war_peace_proposal_target_begin, ":offset_begin"),
-
-                (faction_set_slot, ":war_storage", ":slot_object", ":faction_no"),
-                (faction_set_slot, ":war_storage", ":slot_type", wppt_vassalize),
-                (faction_set_slot, ":war_storage", ":slot_target", ":faction_proposed_to"),
-
-                (val_add, ":offset_begin", 1),
+                (ge, ":max_score", ":vassal_score"),
+                (assign, ":object", ":faction_no"),
+                (assign, ":target", ":faction_proposed_to"),
+                (assign, ":score", ":vassal_score"),
             (try_end),
 
-            # Break existing vassal treaties
+            (assign, reg0, ":score"),
+            (assign, reg1, ":object"),
+            (assign, reg2, ":target"),
+            (assign, reg3, ":value"),
+        ]),
 
-            # Capture territory
-            (try_begin),
-                (neq, "$g_disable_faction_ai_capture", 1),
-                (assign, ":end", num_peace_proposal),
-                (assign, ":total_centers", 1),
-                (assign, ":capture_score", 0),
-                (assign, ":begin", ":offset_begin"),
-                (try_for_range, ":offset", ":begin", ":end"),
-                    (assign, ":best_score", 9999),
-                    (assign, ":best_center", -1),
-                    (try_for_range, ":center_no", walled_centers_begin, walled_centers_end),
-                        (party_get_slot, ":temp_score", ":center_no", slot_party_temp),
-                        (lt, ":temp_score", ":best_score"),
-                        (assign, ":best_score", ":temp_score"),
-                        (assign, ":best_center", ":center_no"),
-                    (try_end),
-                    (try_begin),
-                        (gt, ":best_center", 0),
+    # script_faction_get_peace_proposal_weight_break_vassal
+    ("faction_get_peace_proposal_weight_break_vassal",
+        [
+            (store_script_param, ":faction_no", 1),
+            # (store_script_param, ":faction_proposed_to", 2),
+            # (store_script_param, ":war_storage", 3),
+            (store_script_param, ":max_score", 4),
+            
+            (assign, ":best_score", 0),
+            (assign, ":object", -1),
+            (assign, ":target", -1),
+            (assign, ":value", -1),
 
-                        (assign, ":base_score", 0),
-                        (party_get_slot, ":party_type", ":best_center", slot_party_type),
-                        (try_begin),
-                            (eq, ":party_type", spt_village),
-                            (assign, ":base_score", proposal_peace_score_village_captured),
-                        (else_try),
-                            (eq, ":party_type", spt_castle),
-                            (assign, ":base_score", proposal_peace_score_castle_captured),
-                        (else_try),
-                            (eq, ":party_type", spt_town),
-                            (assign, ":base_score", proposal_peace_score_town_captured),
-                        (try_end),
-
-                        (store_add, ":total_score", ":capture_score", ":base_score"),
-
-                        (val_mul, ":total_score", ":total_centers"),
-                        (try_begin),
-                            (le, ":total_score", ":score"),
-
-                            (val_add, ":capture_score", ":base_score"),
-                            (val_add, ":total_centers", 1),
-
-                            (store_add, ":slot_object", slot_war_peace_proposal_object_begin, ":offset"),
-                            (store_add, ":slot_type", slot_war_peace_proposal_type_begin, ":offset"),
-                            (store_add, ":slot_target", slot_war_peace_proposal_target_begin, ":offset"),
-
-                            (store_faction_of_party, ":center_current_faction", ":best_center"),
-
-                            (faction_set_slot, ":war_storage", ":slot_object", ":best_center"),
-                            (faction_set_slot, ":war_storage", ":slot_type", wppt_transfer_center),
-                            (faction_set_slot, ":war_storage", ":slot_target", ":center_current_faction"),
-
-                            (party_set_slot, ":best_center", slot_party_temp, 9999),
-
-                            (val_add, ":offset", 1),
-                        (else_try),
-                            (assign, ":end", 0),
-                        (try_end),
-                    (try_end),
+            (try_for_range, ":cur_faction", kingdoms_begin, kingdoms_end),
+                (call_script, "script_cf_faction_is_vassal", ":cur_faction", ":faction_no"),
+                (faction_get_slot, ":num_fiefs", ":cur_faction", slot_faction_num_walled_fiefs),
+                (faction_get_slot, ":cur_score", ":cur_faction", slot_faction_size),
+                (try_begin),
+                    (gt, ":num_fiefs", 0),
+                    (val_mul, ":cur_score", ":num_fiefs"),
                 (try_end),
-                (val_sub, ":total_centers", 1),
-                (store_mul, ":remove_score", ":capture_score", ":total_centers"),
-                (val_sub, ":score", ":remove_score"),
+                (val_mul, ":cur_score", 2),
+
+                (gt, ":cur_score", ":best_score"),
+                (ge, ":max_score", ":cur_score"),
+
+                (assign, ":object", ":faction_no"),
+                (assign, ":target", ":cur_faction"),
+                (assign, ":best_score", ":cur_score"),
             (try_end),
 
-            # Offer tribute
+            (assign, reg0, ":best_score"),
+            (assign, reg1, ":object"),
+            (assign, reg2, ":target"),
+            (assign, reg3, ":value"),
+        ]),
+
+
+    # script_faction_get_peace_proposal_action
+        # input:
+        #   arg1: war_storage
+        #   arg2: slot_offset
+        #   arg3: proposal_type
+        #   arg4: proposal_object
+        #   arg5: proposal_target
+        #   arg6: proposal_value
+        # output: none
+    ("faction_get_peace_proposal_action",
+        [
+            (store_script_param, ":war_storage", 1),
+            (store_script_param, ":slot_offset", 2),
+            (store_script_param, ":proposal_type", 3),
+            (store_script_param, ":proposal_object", 4),
+            (store_script_param, ":proposal_target", 5),
+            (store_script_param, ":proposal_value", 6),
+
             (try_begin),
-                (gt, ":score", 0),
-                # (val_add, ":offset", 1),
-
-                (store_add, ":slot_object", slot_war_peace_proposal_object_begin, ":offset"),
-                (store_add, ":slot_type", slot_war_peace_proposal_type_begin, ":offset"),
-                (store_add, ":slot_target", slot_war_peace_proposal_target_begin, ":offset"),
-                (store_add, ":slot_value", slot_war_peace_proposal_value_begin, ":offset"),
-
-                (faction_set_slot, ":war_storage", ":slot_object", ":faction_no"),
-                (faction_set_slot, ":war_storage", ":slot_type", wppt_tribute),
-                (faction_set_slot, ":war_storage", ":slot_target", ":faction_proposed_to"),
-                (faction_set_slot, ":war_storage", ":slot_value", ":score"),
+                (eq, ":proposal_type", wppt_transfer_center),
+                (party_set_slot, ":proposal_object", slot_party_temp, 9999),
             (try_end),
+            
+            (store_add, ":slot_object", slot_war_peace_proposal_object_begin, ":slot_offset"),
+            (store_add, ":slot_type", slot_war_peace_proposal_type_begin, ":slot_offset"),
+            (store_add, ":slot_target", slot_war_peace_proposal_target_begin, ":slot_offset"),
+            (store_add, ":slot_value", slot_war_peace_proposal_value_begin, ":slot_offset"),
+
+            (faction_set_slot, ":war_storage", ":slot_object", ":proposal_object"),
+            (faction_set_slot, ":war_storage", ":slot_type", ":proposal_type"),
+            (faction_set_slot, ":war_storage", ":slot_target", ":proposal_target"),
+            (faction_set_slot, ":war_storage", ":slot_value", ":proposal_value"),
         ]),
 
     # script_faction_get_war_score
@@ -20145,6 +20483,20 @@ scripts = [
                             (assign, reg10, ":type"),
                             (str_store_faction_name, s12, ":target"),
                             (display_message, "@{s10} process proposal tribute for {s11} {reg10} {s12} : {reg11} value"),
+                        (try_end),
+                    (else_try),
+                        (eq, ":type", wppt_break_vassal),
+
+                        (call_script, "script_faction_remove_vassal", ":object", ":target"),
+
+                        (try_begin),
+                            (call_script, "script_cf_debug", debug_war|debug_economy),
+                            (str_store_faction_name, s10, ":faction_no"),
+                            (str_store_faction_name, s11, ":object"),
+                            (assign, reg11, ":value"),
+                            (assign, reg10, ":type"),
+                            (str_store_faction_name, s12, ":target"),
+                            (display_message, "@{s10} process proposal break vassal for {s11} {reg10} {s12} : {reg11} value"),
                         (try_end),
                     (try_end),
                 (try_end),
@@ -35326,7 +35678,7 @@ scripts = [
         #   reg1: round_team_size
     ("party_get_tournament_round_teams",
         [
-            (store_script_param, ":party_no", 1),
+            # (store_script_param, ":party_no", 1),
             (store_script_param, ":num_participants", 2),
 
             (assign, ":num_teams", 2),
@@ -38847,6 +39199,10 @@ scripts = [
                 (else_try),
                     (eq, ":type", ct_regain_freedom),
                     (str_store_string, s0, "@{s10} wants to regain independance from {s11} on {s1}"),
+                (else_try),
+                    # (eq, ":type", ct_regain_freedom),
+                    (assign, reg10, ":type"),
+                    (str_store_string, s0, "@{s10} unknown claim {reg10} from {s11}"),
                 (try_end),
             (try_end),
 

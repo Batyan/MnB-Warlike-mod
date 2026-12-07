@@ -7,6 +7,7 @@ v0.740:
 		* add requirement for ai kingdoms to declare war with a casus belli
 		* kingdoms generate threat when causing hostile actions
 		* add fallback items for neutral npcs
+		* allow peace treaties to break vassal treaties
 	-Balances:
 		* remove leather_vest from vaegir_militia
 		* add fur_coat to vaegir_militia
@@ -47,6 +48,9 @@ v0.740:
 		* add nord_heavy_crossbowman to small_kingdom_42
 		* change nord_noble_guard faction (small_kingdom_45 -> small_kingdom_44)
 		* decrease neutral npc base power draw (1 -> 0)
+		* decrease price reward for ransom broker (x15 -> x5)
+		* decrease nord_light_crossbowman athletics (5 -> 4)
+		* decrease nord_medium_crossbowman athletics (4 -> 3)
 	-Fixes:
 		* display companion troops with player banner in instances where they were not
 		* fix tax corruption going higher than taxes

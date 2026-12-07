@@ -3044,7 +3044,7 @@ troops = [
     itm_tunic_herald, itm_coarse_tunic_herald,
     itm_leather_cap, itm_skullcap, itm_nordic_archer_helmet,
     ],
-   str_10|agi_10|int_5|cha_6|level(8), wpex(70,60,60,30,15,60), knows_common|knows_ironflesh_1|knows_power_strike_3|knows_power_throw_2|knows_athletics_1, nord_face_young_1, nord_face_old_2 ],
+   str_10|agi_10|int_5|cha_6|level(8), wpex(70,60,60,30,15,60), knows_common|knows_ironflesh_1|knows_power_strike_3|knows_power_throw_2|knows_athletics_2, nord_face_young_1, nord_face_old_2 ],
   
   # Common
   # Light infantry, swords, axes, javelin, shields
@@ -3162,7 +3162,7 @@ troops = [
     itm_tunic_herald, itm_coarse_tunic_herald,
     itm_nordic_archer_helmet, itm_nordic_veteran_archer_helmet,
     ],
-   str_14|agi_14|int_7|cha_7|level(19), wpex(75,65,60,45,115,55), knows_common|knows_ironflesh_1|knows_power_strike_3|knows_power_draw_1|knows_athletics_5|knows_riding_1, nord_face_young_1, nord_face_old_2 ],
+   str_14|agi_14|int_7|cha_7|level(19), wpex(75,65,60,45,115,55), knows_common|knows_ironflesh_1|knows_power_strike_3|knows_power_draw_1|knows_athletics_4|knows_riding_1, nord_face_young_1, nord_face_old_2 ],
   
   # Veteran
   # Medium infantry, swords, axes, javelins, shields
@@ -3239,7 +3239,7 @@ troops = [
     itm_byrnie_herald,
     itm_nordic_veteran_archer_helmet, itm_nordic_footman_helmet, itm_nordic_fighter_helmet,
     ],
-   str_16|agi_15|int_7|cha_7|level(22), wpex(80,65,60,75,115,55), knows_common|knows_ironflesh_3|knows_power_strike_3|knows_power_throw_1|knows_power_draw_4|knows_athletics_4|knows_riding_1, nord_face_young_1, nord_face_old_2 ],
+   str_16|agi_15|int_7|cha_7|level(22), wpex(80,65,60,75,115,55), knows_common|knows_ironflesh_3|knows_power_strike_3|knows_power_throw_1|knows_power_draw_2|knows_athletics_3|knows_riding_1, nord_face_young_1, nord_face_old_2 ],
   
   # Medium cavalry, spears, shields
   # SPECIAL

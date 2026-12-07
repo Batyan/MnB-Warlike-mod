@@ -1092,6 +1092,7 @@ wppt_tribute = 3
 wppt_liberate_prisoners_common = 4
 wppt_liberate_prisoners_heroes = 5
 wppt_vassalize = 6
+wppt_break_vassal = 7
 
 slot_war_peace_proposal_object_begin = slot_war_kingdom_willingness_end + 1
 slot_war_peace_proposal_object_end = slot_war_peace_proposal_object_begin + num_peace_proposal
