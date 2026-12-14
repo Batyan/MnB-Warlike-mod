@@ -58,6 +58,7 @@ v0.740:
 		* fix some faction relation changes not applied
 		* improve material of map banners
 		* fix goods prices
+		* fix unable to increase companion weapon proficiencies
 v0.730:
 	-Features:
 		* add mercenary guild buildings
