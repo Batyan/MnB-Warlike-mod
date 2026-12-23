@@ -3814,9 +3814,6 @@ scripts = [
             (party_set_slot, ":party_no", slot_party_player_wages_limit, -1),
             (party_set_slot, ":party_no", slot_party_camp_influence, -1),
 
-            (store_random_in_range, ":rand", 10, 35),
-            (party_set_slot, ":party_no", slot_party_mercenaries_amount, ":rand"),
-
             (party_set_slot, ":party_no", slot_party_autosort_options, autosort_default),
 
             (party_set_slot, ":party_no", slot_party_max_prisoner_ratio, 25),
@@ -3877,6 +3874,12 @@ scripts = [
                 (party_set_slot, ":party_no", slot_party_taxes_sell, default_sell_tax_rate_town),
 
                 (party_set_slot, ":party_no", slot_party_player_garrison_flags, pgf_default_town_mask),
+
+                (call_script, "script_party_get_max_mercenaries", ":party_no"),
+                (store_div, ":min", reg0, 4),
+                (store_div, ":max", reg0, 2),
+                (store_random_in_range, ":rand", ":min", ":max"),
+                (party_set_slot, ":party_no", slot_party_mercenaries_amount, ":rand"),
             (try_end),
 
             (party_set_slot, ":party_no", slot_party_taxes_visit, 20),
