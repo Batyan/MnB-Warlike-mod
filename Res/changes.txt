@@ -8,6 +8,7 @@ v0.740:
 		* kingdoms generate threat when causing hostile actions
 		* add fallback items for neutral npcs
 		* allow peace treaties to break vassal treaties
+		* allow leveling up cheat with debug mode
 	-Balances:
 		* remove leather_vest from vaegir_militia
 		* add fur_coat to vaegir_militia

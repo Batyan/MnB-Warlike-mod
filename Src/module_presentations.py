@@ -4113,6 +4113,19 @@ presentations = [
                     (try_end),
                 ]),
 
+            (ti_on_presentation_run, 
+                [
+                    (try_begin),
+                        (call_script, "script_cf_debug", debug_all),
+                        (key_is_down, key_left_control),
+                        (key_clicked, key_x),
+
+                        (assign, ":current_troop", "$temp"),
+
+                        (call_script, "script_troop_add_levels", ":current_troop", 1),
+                        (start_presentation, "prsnt_character_screen"),
+                    (try_end),
+                ]),
         ]),
 
     ("clan_selection", 0, mesh_load_window,
