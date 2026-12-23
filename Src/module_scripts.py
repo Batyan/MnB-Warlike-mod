@@ -16928,26 +16928,27 @@ scripts = [
 
             (party_get_num_companions, ":party_size", ":party_no"),
             (set_fixed_point_multiplier, 1),
-            (store_sqrt, ":divider", ":party_size"),
+            (store_sqrt, ":num_tries", ":party_size"),
             (party_get_num_companion_stacks, ":num_stacks", ":party_no"),
-            (try_for_range, ":cur_stack", 0, ":num_stacks"),
-                (try_begin),
-                    (store_free_inventory_capacity, ":free_inventory", ":loot_storage"),
-                    (lt, ":free_inventory", 5),
-                    # Not enough free space, remove low price items
-                    (troop_sort_inventory, ":loot_storage"),
-                    (troop_ensure_inventory_space, ":loot_storage", 8),
+            (try_for_range, ":unused", 0, ":num_tries"),
+                (try_for_range, ":cur_stack", 0, ":num_stacks"),
+                    (try_begin),
+                        (store_free_inventory_capacity, ":free_inventory", ":loot_storage"),
+                        (lt, ":free_inventory", 5),
+                        # Not enough free space, remove low price items
+                        (troop_sort_inventory, ":loot_storage"),
+                        (troop_ensure_inventory_space, ":loot_storage", 8),
+                    (try_end),
+
+                    (party_stack_get_troop_id, ":troop_no", ":party_no", ":cur_stack"),
+                    (party_stack_get_size, ":size", ":party_no", ":cur_stack"),
+
+                    (store_mul, ":probability", ":size", 1000),
+                    # Min amount of loot from troop
+                    # Improves variety of loot
+                    # (val_max, ":probability", 5),
+                    (troop_loot_troop, ":loot_storage", ":troop_no", ":probability"),
                 (try_end),
-
-                (party_stack_get_troop_id, ":troop_no", ":party_no", ":cur_stack"),
-                (party_stack_get_size, ":size", ":party_no", ":cur_stack"),
-
-                (store_mul, ":probability", ":size", 2000),
-                (val_div, ":probability", ":divider"),
-                # Min amount of loot from troop
-                # Improves variety of loot
-                # (val_max, ":probability", 5),
-                (troop_loot_troop, ":loot_storage", ":troop_no", ":probability"),
             (try_end),
             (troop_sort_inventory, ":loot_storage"),
             (assign, reg0, ":loot_storage"),

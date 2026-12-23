@@ -53,6 +53,7 @@ v0.740:
 		* decrease nord_light_crossbowman athletics (5 -> 4)
 		* decrease nord_medium_crossbowman athletics (4 -> 3)
 		* increase town mercenaries average quality
+		* increase loot quantity  after battle
 	-Fixes:
 		* display companion troops with player banner in instances where they were not
 		* fix tax corruption going higher than taxes
