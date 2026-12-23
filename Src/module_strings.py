@@ -875,6 +875,8 @@ strings = [
   ("quest_description_village_hunt_notorious_bandit", " "),
   ("quest_description_village_persuade_mercenaries_leave", " "),
   ("quest_description_village_purchase_surplus_goods", "The elder of the village of {s58} wishes you to find a buyer for {reg50} items of {s57} to prevent the loss due to spoilage."),
+
+  ("quest_description_town_remove_mercenaries", "The guildmaster of {s58} wants to be rid of mercenaries trouble the people in town."),
   ("quest_description_end", "{!}QUESTS END"),
 
   ("party_tax_description_taxes", "Taxes"),

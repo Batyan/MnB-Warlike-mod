@@ -29078,6 +29078,7 @@ scripts = [
 
             (quest_set_slot, "qst_village_purchase_surplus_goods", slot_quest_availability_script, "script_quest_village_purchase_surplus_goods"),
             (quest_set_slot, "qst_village_deliver_grain", slot_quest_availability_script, "script_quest_village_deliver_grain"),
+            (quest_set_slot, "qst_town_remove_mercenaries", slot_quest_availability_script, "script_quest_town_remove_mercenaries"),
         ]),
 
     # script_setup_quest_text
@@ -34707,12 +34708,23 @@ scripts = [
             (assign, ":quest", -1),
             (assign, ":best_score", -1),
 
-            (assign, ":end", village_quests_end),
+            (assign, ":start", 0),
+            (assign, ":end", 0),
 
-            (try_for_range, ":cur_quest", village_quests_begin, ":end"),
-                (call_script, "script_cf_quest_available", ":cur_quest"),
-                (quest_get_slot, ":script", ":cur_quest", slot_quest_availability_script),
-                (call_script, "script_cf_quest_validate", ":script", ":center_no"),
+            (party_get_slot, ":party_type", ":center_no", slot_party_type),
+
+            (try_begin),
+                (eq, ":party_type", spt_village),
+                (assign, ":end", village_quests_end),
+                (assign, ":start", village_quests_begin),
+            (else_try),
+                (eq, ":party_type", spt_town),
+                (assign, ":end", town_quests_end),
+                (assign, ":start", town_quests_begin),
+            (try_end),
+
+            (try_for_range, ":cur_quest", ":start", ":end"),
+                (call_script, "script_cf_center_quest_available", ":cur_quest", ":center_no"),
                 (assign, ":score", reg0),
 
                 (store_random_in_range, ":noise", 0, 10),
@@ -34726,14 +34738,17 @@ scripts = [
             (assign, reg0, ":quest"),
         ]),
 
-    # script_cf_quest_available
+    # script_cf_center_quest_available
         # input:
         #   arg1: quest_no
+        #   arg2: center_no
         # output: none
+        #   reg0: score
         # fails if quest unavailable
-    ("cf_quest_available",
+    ("cf_center_quest_available",
         [
             (store_script_param, ":quest_no", 1),
+            (store_script_param, ":center_no", 2),
 
             (neg|check_quest_active, ":quest_no"),
 
@@ -34742,22 +34757,16 @@ scripts = [
 
             (quest_get_slot, ":not_until", ":quest_no", slot_quest_dont_give_again_until),
             (gt, ":current_day", ":not_until"),
-        ]),
 
-    # script_cf_quest_validate
-        # input:
-        #   arg1: script
-        #   arg2: center_parameter
-        # output:
-        #   reg0: score
-        # fails if quest unavailable
-    ("cf_quest_validate",
-        [
-            (store_script_param, ":script", 1),
-            (store_script_param, ":center_no", 2),
+            (quest_get_slot, ":script", ":quest_no", slot_quest_availability_script),
 
+            (assign, ":score", 0),
+            (gt, ":script", 0),
             (call_script, ":script", ":center_no"),
-            (gt, reg0, 0),
+            (assign, ":score", reg0),
+            (gt, ":score", 0),
+
+            (assign, reg0, ":score"),
         ]),
 
     # script_quest_village_purchase_surplus_goods
@@ -34807,6 +34816,32 @@ scripts = [
             (val_sub, ":mod", 5),
 
             (assign, reg0, ":mod"),
+        ]),
+
+    # script_quest_town_remove_mercenaries
+        # input:
+        #   arg1: center_no
+        # output:
+        #   reg0: score
+        # fails if quest unavailable
+    ("quest_town_remove_mercenaries",
+        [
+            (store_script_param, ":center_no", 1),
+            (quest_set_slot, "qst_town_remove_mercenaries", slot_quest_giver_party, ":center_no"),
+
+            (party_get_slot, ":num_mercenaries", ":center_no", slot_party_mercenaries_amount),
+            (call_script, "script_party_get_max_mercenaries", ":center_no"),
+            (assign, ":max", reg0),
+            (val_div, ":max", 2),
+
+            (assign, ":score", 0),
+            (try_begin),
+                # (gt, ":num_mercenaries", ":max"),
+
+                (assign, ":score", ":num_mercenaries"),
+            (try_end),
+
+            (assign, reg0, ":score"),
         ]),
 
     # script_party_change_player_relation

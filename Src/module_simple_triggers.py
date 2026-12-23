@@ -54,7 +54,11 @@ simple_triggers = [
                     (call_script, "script_party_process_attached_parties", ":party_no"),
                     (call_script, "script_party_process_prisoners", ":party_no"),
                     (call_script, "script_party_process_events", ":party_no"),
-                    (call_script, "script_party_process_mercenaries", ":party_no"),
+
+                    (try_begin),
+                        (eq, ":party_type", spt_town),
+                        (call_script, "script_party_process_mercenaries", ":party_no"),
+                    (try_end),
 
                 (else_try),
                     (eq, ":party_type", spt_bandit),

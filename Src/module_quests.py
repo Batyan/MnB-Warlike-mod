@@ -41,6 +41,9 @@ quests = [
         "{!}"),
     ("village_purchase_surplus_goods", "Find a buyer for the surplus goods from {s62}", qf_random_quest,
         "{!}"),
+
+    ("town_remove_mercenaries", "Persuade troublesome mercenaries to leave {s62}", qf_random_quest,
+        "{!}"),
     
     ("quests_end", "Quests End", 0, "{!}."),
 ]

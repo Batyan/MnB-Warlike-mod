@@ -463,7 +463,10 @@ quests_begin = "qst_introduction_default"
 quests_end = "qst_quests_end"
 
 village_quests_begin = "qst_village_deliver_grain"
-village_quests_end = quests_end
+town_quests_begin = "qst_town_remove_mercenaries"
+
+village_quests_end = town_quests_begin
+town_quests_end = quests_end
 
 quest_descriptions_begin = "str_quest_description_introduction_default"
 quest_descriptions_end = "qst_quest_description_end"

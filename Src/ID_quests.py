@@ -15,7 +15,8 @@ qst_village_negociate_trade_arrangement = 13
 qst_village_hunt_notorious_bandit = 14
 qst_village_persuade_mercenaries_leave = 15
 qst_village_purchase_surplus_goods = 16
-qst_quests_end = 17
+qst_town_remove_mercenaries = 17
+qst_quests_end = 18
 qsttag_introduction_default = 504403158265495552
 qsttag_introduction_default_search = 504403158265495553
 qsttag_introduction_default_search_1 = 504403158265495554
@@ -33,6 +34,7 @@ qsttag_village_negociate_trade_arrangement = 504403158265495565
 qsttag_village_hunt_notorious_bandit = 504403158265495566
 qsttag_village_persuade_mercenaries_leave = 504403158265495567
 qsttag_village_purchase_surplus_goods = 504403158265495568
-qsttag_quests_end = 504403158265495569
+qsttag_town_remove_mercenaries = 504403158265495569
+qsttag_quests_end = 504403158265495570
 
 

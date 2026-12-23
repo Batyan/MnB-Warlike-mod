@@ -759,12 +759,6 @@ dialogs = [
 
     [anyone, "village_elder_quests",
         [
-            (eq, "$g_dialog_outcome", -1),
-            (call_script, "script_troop_get_player_name", "$g_talk_troop", "$g_encountered_party"),
-        ], "We have no need at the moment {s60}", "village_elder_return", []],
-
-    [anyone, "village_elder_quests",
-        [
             (eq, "$g_dialog_outcome", "qst_village_deliver_grain"),
         ], "{s60}, we recently had a bad harvest and our reserves of grain are short.", "village_elder_quest_deliver_grain", []],
 
@@ -779,6 +773,7 @@ dialogs = [
 
     [anyone, "village_elder_quests",
         [
+            (eq, "$g_dialog_outcome", -1),
             (call_script, "script_troop_get_player_name", "$g_talk_troop", "$g_encountered_party"),
         ], "We have no need at the moment {s60}", "village_elder_return", []],
 
@@ -801,6 +796,20 @@ dialogs = [
 
     [anyone, "town_guildmaster_quests",
         [
+            (call_script, "script_center_get_available_quest", "$g_encountered_party"),
+            (assign, "$g_dialog_outcome", reg0),
+            (eq, 1, 0),
+        ], "Quest available", "town_guildmaster_return", []],
+
+    [anyone, "town_guildmaster_quests",
+        [
+            (eq, "$g_dialog_outcome", "qst_town_remove_mercenaries"),
+            (call_script, "script_troop_get_player_name", "$g_talk_troop", "$g_encountered_party"),
+        ], "I certainly do!", "town_guildmaster_quest_remove_mercenaries", []],
+
+    [anyone, "town_guildmaster_quests",
+        [
+            # (eq, "$g_dialog_outcome", -1),
             (call_script, "script_troop_get_player_name", "$g_talk_troop", "$g_encountered_party"),
         ], "We have no need at the moment {s60}", "town_guildmaster_return", []],
 
@@ -2470,6 +2479,63 @@ dialogs = [
         
     [anyone, "town_guildmaster_deliver_surplus_goods_accepted_eager_back",
         [], "If you are interested in selling it again, come to me", "town_guildmaster_return", []],
+
+    [anyone, "town_guildmaster_quest_remove_mercenaries",
+        [], "We have these loud, uncivilized and lazy sellswords roaming around town yelling in the early hours of the morning.", "town_guildmaster_quest_remove_mercenaries_2", []],
+
+    [anyone, "town_guildmaster_quest_remove_mercenaries_2",
+        [
+            (party_get_slot, ":leader", "$g_encountered_party", slot_party_leader),
+            (is_between, ":leader", npc_heroes_begin, npc_heroes_end),
+            (str_store_troop_name, s10, ":leader"),
+        ], "I can't get them thrown out of town because our lord {s10} needs them.", "town_guildmaster_quest_remove_mercenaries_3", []],
+
+    [anyone, "town_guildmaster_quest_remove_mercenaries_2",
+        [], "I can't get them thrown out of town because they haven't broken any law yet.", "town_guildmaster_quest_remove_mercenaries_3", []],
+
+    [anyone, "town_guildmaster_quest_remove_mercenaries_3",
+        [], "I, and most of the neiborhood would be grateful to you if you can get rid of them one way or another.", "town_guildmaster_quest_remove_mercenaries_ask", []],
+
+    [anyone|plyr, "town_guildmaster_quest_remove_mercenaries_ask",
+        [], "You want them dead?", "town_guildmaster_quest_remove_mercenaries_ask_kill", []],
+    [anyone|plyr, "town_guildmaster_quest_remove_mercenaries_ask",
+        [
+            (party_get_slot, ":leader", "$g_encountered_party", slot_party_leader),
+            (is_between, ":leader", npc_heroes_begin, npc_heroes_end),
+            (str_store_troop_name, s10, ":leader"),
+        ], "If {s10} needs them does it mean I will be going against his will?", "town_guildmaster_quest_remove_mercenaries_ask_lord", []],
+    [anyone|plyr, "town_guildmaster_quest_remove_mercenaries_ask",
+        [], "I'll get rid of these mercenaries", "town_guildmaster_quest_remove_mercenaries_accept", []],
+    [anyone|plyr, "town_guildmaster_quest_remove_mercenaries_ask",
+        [], "I don't want to get involved", "town_guildmaster_quest_remove_mercenaries_refuse", []],
+
+    [anyone, "town_guildmaster_quest_remove_mercenaries_ask_kill",
+        [], "Gods no! Know that the town watch will not approve of such behavior.", "town_guildmaster_quest_remove_mercenaries_ask_kill_2", []],
+    [anyone, "town_guildmaster_quest_remove_mercenaries_ask_kill_2",
+        [
+            (str_store_party_name, s10, "$g_encountered_party"),
+        ], "Accidents CAN happen, but murder is a crime that does not go unpunished in {s10}.", "town_guildmaster_quest_remove_mercenaries_ask_kill_3", []],
+    [anyone, "town_guildmaster_quest_remove_mercenaries_ask_kill_3",
+        [], "I hope we are clear on this matter.", "town_guildmaster_quest_remove_mercenaries_ask", []],
+    [anyone, "town_guildmaster_quest_remove_mercenaries_ask_lord",
+        [
+            (party_get_slot, ":leader", "$g_encountered_party", slot_party_leader),
+            (str_store_troop_name, s10, ":leader"),
+        ], "{s10} does not need to know.", "town_guildmaster_quest_remove_mercenaries_ask_lord_2", []],
+    [anyone, "town_guildmaster_quest_remove_mercenaries_ask_lord_2",
+        [
+            (str_store_party_name, s10, "$g_encountered_party"),
+        ], "The mercenaries are usefull, but not necessary. For the good of the citizens of {s10} I sometimes have to take actions.", "town_guildmaster_quest_remove_mercenaries_ask", []],
+
+    [anyone, "town_guildmaster_quest_remove_mercenaries_accept",
+        [], "Great, you should find them near the tavern, that's where they usualy roam.", "town_guildmaster_return",
+        [
+            (call_script, "script_start_quest", "qst_town_remove_mercenaries", "$g_talk_troop"),
+            (call_script, "script_party_change_player_relation", "$g_encountered_party", 1),
+        ]],
+    [anyone, "town_guildmaster_quest_remove_mercenaries_refuse",
+        [], "I'll have to find another way then.", "town_guildmaster_return", []],
+
 
 
     #######################
